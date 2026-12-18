@@ -38,7 +38,17 @@ fn help_goes_to_stderr() {
 
 #[test]
 fn config_flag_prints_default_config() {
-    let cfg = golden("config.stdout");
+    let mut cfg_text = String::from_utf8(golden("config.stdout")).unwrap();
+    let (open_file, open_link) = lazydocker_rs::config::platform_open_commands();
+    cfg_text = cfg_text.replace(
+        "openCommand: cmd /c \"start \"\" {{filename}}\"",
+        &format!("openCommand: {open_file}"),
+    );
+    cfg_text = cfg_text.replace(
+        "openLinkCommand: cmd /c \"start \"\" {{link}}\"",
+        &format!("openLinkCommand: {open_link}"),
+    );
+    let cfg = cfg_text.into_bytes();
     for args in [
         &["-c"][..],
         &["--config"][..],

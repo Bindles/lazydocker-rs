@@ -7,6 +7,23 @@ use std::path::{Path, PathBuf};
 
 pub const DEFAULT_CONFIG_YAML: &str = include_str!("../assets/default-config.yaml");
 
+/// Upstream's platform defaults from `pkg/config/config_*.go`.
+pub fn platform_open_commands() -> (&'static str, &'static str) {
+    if cfg!(windows) {
+        (
+            r#"cmd /c "start "" {{filename}}""#,
+            r#"cmd /c "start "" {{link}}""#,
+        )
+    } else if cfg!(target_os = "linux") {
+        (
+            r#"sh -c "xdg-open {{filename}} >/dev/null""#,
+            r#"sh -c "xdg-open {{link}} >/dev/null""#,
+        )
+    } else {
+        ("open {{filename}}", "open {{link}}")
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CustomCommand {
     pub name: String,
@@ -46,7 +63,22 @@ fn merge_value(base: &mut Value, overlay: Value) {
 impl Config {
     /// The same YAML that `lazydocker --config` prints.
     pub fn default_config() -> Self {
-        let raw: Value = serde_yaml::from_str(DEFAULT_CONFIG_YAML).unwrap_or(Value::Null);
+        let mut raw: Value = serde_yaml::from_str(DEFAULT_CONFIG_YAML).unwrap_or(Value::Null);
+        let (open_file, open_link) = platform_open_commands();
+        if let Some(os_map) = raw
+            .as_mapping_mut()
+            .and_then(|m| m.get_mut(Value::String("oS".into())))
+            .and_then(Value::as_mapping_mut)
+        {
+            os_map.insert(
+                Value::String("openCommand".into()),
+                Value::String(open_file.into()),
+            );
+            os_map.insert(
+                Value::String("openLinkCommand".into()),
+                Value::String(open_link.into()),
+            );
+        }
         Self { raw }
     }
 
