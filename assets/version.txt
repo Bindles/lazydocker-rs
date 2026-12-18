@@ -1,0 +1,6 @@
+Version: 7e7aadc
+Date: 2026-04-19T02:50:06Z
+BuildSource: unknown
+Commit: 7e7aadc2071d58031bf2daafca1fbd4093efc23f
+OS: windows
+Arch: amd64

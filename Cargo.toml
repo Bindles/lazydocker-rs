@@ -1,0 +1,31 @@
+[package]
+name = "lazydocker-rs"
+version = "0.25.2"
+edition = "2021"
+description = "Rust port of lazydocker v0.25.2: terminal UI and CLI for Docker and Docker Compose"
+license = "MIT"
+rust-version = "1.80"
+
+[lib]
+name = "lazydocker_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lazydocker"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+ratatui = "0.29"
+crossterm = "0.28"
+unicode-width = "0.2"
+dirs = "6"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+[profile.dev.package."*"]
+opt-level = 2
